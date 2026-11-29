@@ -19,10 +19,10 @@ async function exists(relative) {
   await access(join(ROOT, relative))
 }
 
-test('package.json: bundle-патч, клиент, версия 0.2.4 и экспорты ресурсов', async () => {
+test('package.json: bundle-патч, клиент, версия 0.2.5 и экспорты ресурсов', async () => {
   const manifest = await readJson('package.json')
   assert.equal(manifest.name, 'dsh-calendar')
-  assert.equal(manifest.version, '0.2.4')
+  assert.equal(manifest.version, '0.2.5')
   assert.equal(manifest.private, true)
   assert.equal(manifest.type, 'module')
   assert.equal(manifest.dsh?.bundle?.patch, './cordis.patch.yml')
@@ -141,7 +141,7 @@ test('client.js регистрирует слоты левой панели и �
     "name: 'plugins.detail.section'",
     'ctx.layout',
     'selectPanel',
-    "const PANEL_ID = 'calendar'",
+    "const PANEL_ID = 'plugin-calendar'",
     "exports.inject = ['slots', 'locale', 'layout']",
   ]) {
     assert.ok(source.includes(marker), `client.js содержит ${marker}`)

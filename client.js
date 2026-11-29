@@ -29,7 +29,38 @@ window.__ModuleLoader__.load({
 
     const NS = 'dshCalendar';
     /** Panel identity: the rail entry id and the `main` slot key are the same. */
-    const PANEL_ID = 'calendar';
+    const PANEL_ID = 'plugin-calendar';
+    /** Короткий id в состоянии видимости dsh-polish — без префикса `plugin-`. */
+    const PANEL_SHORT_ID = 'calendar';
+    const PANEL_VISIBILITY_KEY = 'dsh-polish:panel-visibility';
+    const PANELS_CHANGED_EVENT = 'dsh-polish:panels-changed';
+
+    /** Состояние панелей, которое ведёт dsh-polish (localStorage + событие). */
+    function readPanelState() {
+      try {
+        const raw = globalThis.localStorage?.getItem(PANEL_VISIBILITY_KEY);
+        if (raw === null || raw === undefined || raw === '') return null;
+        const parsed = JSON.parse(raw);
+        if (parsed === null || typeof parsed !== 'object') return null;
+        const ids = (value) => (Array.isArray(value) ? value.filter((id) => typeof id === 'string') : []);
+        return { visible: ids(parsed.visible), pinned: ids(parsed.pinned), known: ids(parsed.known) };
+      } catch {
+        return null;
+      }
+    }
+
+    /**
+     * Закреплена ли панель «Календарь». Состояния ещё нет — панель видна и
+     * закреплена; id вне `known` — тоже. Выключенная панель строку не получает.
+     */
+    function isPanelPinned() {
+      const state = readPanelState();
+      if (state === null) return true;
+      const known = state.known.length > 0 ? state.known : [...state.visible, ...state.pinned];
+      if (!known.includes(PANEL_SHORT_ID)) return true;
+      if (!state.pinned.includes(PANEL_SHORT_ID)) return false;
+      return state.visible.length === 0 || state.visible.includes(PANEL_SHORT_ID);
+    }
     const STATE_PATH = '/api/dsh-calendar/state';
     const EVENT_ADD_PATH = '/api/dsh-calendar/event/add';
     const EVENT_TOGGLE_PATH = '/api/dsh-calendar/event/toggle';
@@ -87,7 +118,7 @@ window.__ModuleLoader__.load({
       timeLabel: 'Time',
       durationLabel: 'Minutes',
       noteLabel: 'Note',
-      notePlaceholder: 'Note (optional)',
+      notePlaceholder: 'Note',
       addButton: 'Add',
       adding: 'Adding…',
       eventAdded: 'Event added.',
@@ -206,7 +237,7 @@ window.__ModuleLoader__.load({
       timeLabel: 'Время',
       durationLabel: 'Минут',
       noteLabel: 'Заметка',
-      notePlaceholder: 'Заметка (необязательно)',
+      notePlaceholder: 'Заметка',
       addButton: 'Добавить',
       adding: 'Добавляю…',
       eventAdded: 'Событие добавлено.',
@@ -305,14 +336,14 @@ window.__ModuleLoader__.load({
 .dsh-calendar-content{display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%;max-width:1000px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 64px}
 .dsh-calendar-hero{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding-top:26px}
 .dsh-calendar-logo{display:inline-flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);color:var(--dsw-alias-brand-primary)}
-.dsh-calendar-logo.is-large{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent), color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent));box-shadow:0 10px 26px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent)}
+.dsh-calendar-logo.is-large{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent), color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent));box-shadow:0 10px 26px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent)}
 .dsh-calendar-logo.is-small{width:26px;height:26px;border-radius:9px}
 .dsh-calendar-hero-text{display:flex;flex-direction:column;gap:3px;min-width:0}
 .dsh-calendar-hero-text h1{margin:0;font-size:23px;font-weight:650;line-height:30px;letter-spacing:-.015em}
 .dsh-calendar-date{margin:0;font-size:13px;line-height:19px;opacity:.88}
-.dsh-calendar-sub{margin:0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:18px;max-width:54ch}
+.dsh-calendar-sub{margin:0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:18px;max-width:54ch;text-align:justify;hyphens:auto;overflow-wrap:normal;word-break:normal}
 .dsh-calendar-actions{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
-.dsh-calendar-status{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:17px;white-space:nowrap}
+.dsh-calendar-status{box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap}
 .dsh-calendar-status-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-secondary)}
 .dsh-calendar-status.is-on{border-color:color-mix(in srgb, var(--dsw-alias-state-success-primary) 55%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);color:var(--dsw-alias-label-primary)}
 .dsh-calendar-status.is-on .dsh-calendar-status-dot{background:var(--dsw-alias-state-success-primary);animation:dsh-calendar-pulse 1.8s ease-in-out infinite}
@@ -322,7 +353,7 @@ window.__ModuleLoader__.load({
 .dsh-calendar-status.is-bad .dsh-calendar-status-dot{background:var(--dsw-alias-state-error-primary)}
 @keyframes dsh-calendar-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
 .dsh-calendar-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.dsh-calendar-stat{display:flex;align-items:flex-start;gap:12px;box-sizing:border-box;min-width:0;padding:14px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:16px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-calendar-stat{display:flex;align-items:flex-start;gap:12px;box-sizing:border-box;min-width:0;padding:14px 15px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
 .dsh-calendar-stat-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);color:var(--dsw-alias-brand-primary)}
 .dsh-calendar-stat-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dsh-calendar-stat-value{font-size:20px;line-height:26px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -331,7 +362,7 @@ window.__ModuleLoader__.load({
 .dsh-calendar-stat.is-time .dsh-calendar-stat-icon{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);color:var(--dsw-alias-state-warn-primary)}
 .dsh-calendar-stat.is-count .dsh-calendar-stat-icon{background:color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent);color:var(--dsw-alias-label-primary)}
 .dsh-calendar-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:'today timer' 'report log';gap:16px;align-items:stretch;min-width:0}
-.dsh-calendar-card{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;height:100%;min-width:0;padding:16px;border:1px solid var(--dsw-alias-border-l1);border-radius:16px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-calendar-card{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;height:100%;min-width:0;padding:16px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
 .dsh-calendar-card-today{grid-area:today}
 .dsh-calendar-card-timer{grid-area:timer}
 .dsh-calendar-card-report{grid-area:report}
@@ -343,14 +374,14 @@ window.__ModuleLoader__.load({
 .dsh-calendar-card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--dsw-alias-border-l1)}
 .dsh-calendar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dsh-calendar-label{font-weight:600}
-.dsh-calendar-hint{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:17px}
+.dsh-calendar-hint{margin:0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:18px;text-align:justify;hyphens:auto;overflow-wrap:normal;word-break:normal}
 .dsh-calendar-note{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-state-success-primary)}
 .dsh-calendar-note.is-bad{color:var(--dsw-alias-state-error-primary)}
 .dsh-calendar-error{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-state-error-primary)}
 .dsh-calendar-badge{display:inline-flex;align-items:center;padding:1px 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
 .dsh-calendar-badge.is-on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .dsh-calendar-summary{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
-.dsh-calendar-input{flex:1 1 140px;min-width:100px;box-sizing:border-box;height:36px;padding:0 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
+.dsh-calendar-input{flex:1 1 140px;min-width:100px;box-sizing:border-box;height:34px;padding:0 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
 .dsh-calendar-input::placeholder{color:var(--dsw-alias-label-secondary)}
 .dsh-calendar-input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsh-calendar-input:disabled{opacity:.6}
@@ -368,20 +399,20 @@ window.__ModuleLoader__.load({
 .dsh-calendar-button.is-ghost{border-color:transparent;background:transparent;color:var(--dsw-alias-label-secondary)}
 .dsh-calendar-primary{flex:1 1 auto}
 .dsh-calendar-seg{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-base)}
-.dsh-calendar-seg-btn{appearance:none;box-sizing:border-box;height:32px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.dsh-calendar-seg-btn{appearance:none;box-sizing:border-box;height:32px;padding:0 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
 .dsh-calendar-seg-btn:hover:not(:disabled){background:color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);color:var(--dsw-alias-label-primary)}
 .dsh-calendar-seg-btn.is-active{border-color:var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dsh-calendar-seg-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsh-calendar-seg-btn:disabled{opacity:.55;cursor:default}
-.dsh-calendar-seg .dsh-calendar-input{flex:0 0 72px;min-width:62px;height:32px;padding:0 8px;border-radius:8px}
-.dsh-calendar-field{display:flex;align-items:center;gap:7px;flex:1 1 150px;min-width:110px;box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary)}
-.dsh-calendar-field:focus-within{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent)}
+.dsh-calendar-seg .dsh-calendar-input{flex:0 0 72px;min-width:62px;height:32px;padding:0 8px;border-radius:10px}
+/* Поле «Новое событие»: сам ввод — 34/9 с рамкой и фоном, как основное поле;
+   обёртка только выравнивает иконку и ввод, без второго бордера. */
+.dsh-calendar-field{display:flex;align-items:center;gap:7px;flex:1 1 150px;min-width:110px;box-sizing:border-box;height:auto;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-secondary)}
 .dsh-calendar-field-icon{display:inline-flex;flex:none;color:var(--dsw-alias-label-secondary)}
-.dsh-calendar-field .dsh-calendar-input{flex:1 1 auto;min-width:0;height:auto;padding:0;border:0;background:transparent;font-size:13px}
-.dsh-calendar-field .dsh-calendar-input:focus-visible{outline:none}
-.dsh-calendar-field.is-time{flex:0 0 108px;min-width:98px}
-.dsh-calendar-field.is-number{flex:0 0 88px;min-width:78px}
-.dsh-calendar-add{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:11px;border:1px dashed color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, var(--dsw-alias-border-l1));border-radius:13px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, transparent)}
+.dsh-calendar-field .dsh-calendar-input{flex:1 1 auto;min-width:0;height:34px;padding:0 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);font-size:13px}
+.dsh-calendar-field.is-time{flex:0 0 120px;min-width:112px}
+.dsh-calendar-field.is-number{flex:0 0 96px;min-width:88px}
+.dsh-calendar-add{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:11px;border:1px dashed color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, var(--dsw-alias-border-l1));border-radius:14px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, transparent)}
 .dsh-calendar-add-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .dsh-calendar-add-title{font-size:11.5px;font-weight:600;line-height:16px;color:var(--dsw-alias-label-secondary);text-transform:uppercase;letter-spacing:.04em}
 .dsh-calendar-timer-hero{display:flex;flex:1 1 auto;align-items:center;gap:20px;flex-wrap:wrap;min-width:0}
@@ -451,7 +482,7 @@ window.__ModuleLoader__.load({
 .dsh-calendar-bar-track{height:7px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .dsh-calendar-bar-fill{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary)}
 .dsh-calendar-help{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-size:13px;line-height:20px;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:12px}
-.dsh-calendar-help-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-calendar-help-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
 .dsh-calendar-chip-wrap{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;pointer-events:none}
 .dsh-calendar-chip{position:relative;display:inline-flex;align-items:center;gap:9px;box-sizing:border-box;height:40px;padding:0 14px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, var(--dsw-alias-border-l2));border-radius:999px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 10px 28px rgba(15,23,42,.22);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:pointer;pointer-events:auto}
 .dsh-calendar-chip:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -1745,18 +1776,60 @@ window.__ModuleLoader__.load({
 
       // The left-rail entry and its page: the same `main` + `sidebar.panellist`
       // pair «Расходы» and «Плагины» use. The rail id equals the `main` key.
+      // dsh-polish ведёт видимость/закрепление: main-страница есть всегда,
+      // строка — только пока панель закреплена (динамическая регистрация).
       try {
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
         }, CalendarPage));
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: PANEL_ID,
-          order: 4,
-          label: () => translate('panel'),
-          locale: NS,
-        }, CalendarIcon));
+      } catch (error) {
+        console.error('[dsh-calendar] панель в левой панели недоступна:', error);
+      }
+      try {
+        let disposePanelRow = null;
+        const unregisterPanelRow = () => {
+          const dispose = disposePanelRow;
+          disposePanelRow = null;
+          if (typeof dispose !== 'function') return;
+          try {
+            dispose();
+          } catch (error) {
+            console.error('[dsh-calendar] не удалось снять строку левой панели:', error);
+          }
+        };
+        const registerPanelRow = () => {
+          if (disposePanelRow !== null) return;
+          try {
+            const dispose = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+              name: 'sidebar.panellist',
+              id: PANEL_ID,
+              order: 4,
+              label: () => translate('panel'),
+              locale: NS,
+            }, CalendarIcon));
+            disposePanelRow = typeof dispose === 'function' ? dispose : () => {};
+          } catch (error) {
+            console.error('[dsh-calendar] пункт в левой панели недоступен:', error);
+          }
+        };
+        const syncPanelRow = () => {
+          if (isPanelPinned()) registerPanelRow();
+          else unregisterPanelRow();
+        };
+        syncPanelRow();
+        const onPanelsChanged = () => syncPanelRow();
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+          window.addEventListener(PANELS_CHANGED_EVENT, onPanelsChanged);
+        }
+        if (typeof ctx.effect === 'function') {
+          ctx.effect(() => () => {
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+              window.removeEventListener(PANELS_CHANGED_EVENT, onPanelsChanged);
+            }
+            unregisterPanelRow();
+          }, 'dsh-calendar: panel row');
+        }
       } catch (error) {
         console.error('[dsh-calendar] панель в левой панели недоступна:', error);
       }

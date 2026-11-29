@@ -242,11 +242,11 @@ test('client.js: регистрирует main, sidebar.panellist, shell.overlay
   assert.equal(registered.length, 4)
 
   const main = slot(registered, 'main')
-  assert.equal(main.options.key, 'calendar')
+  assert.equal(main.options.key, 'plugin-calendar')
   assert.equal(typeof main.component, 'function')
 
   const rail = slot(registered, 'sidebar.panellist')
-  assert.equal(rail.options.id, 'calendar')
+  assert.equal(rail.options.id, 'plugin-calendar')
   assert.equal(rail.options.order, 4)
   assert.equal(rail.options.locale, 'dshCalendar')
   assert.equal(typeof rail.options.label, 'function')
@@ -484,7 +484,7 @@ test('client.js: секция плагина — краткая справка �
   const openButton = firstOfType(help, 'button')
   assert.ok(openButton !== undefined, 'есть кнопка открытия')
   openButton.props.onClick()
-  assert.deepEqual(selectedPanels, ['calendar'], 'кнопка открывает панель calendar')
+  assert.deepEqual(selectedPanels, ['plugin-calendar'], 'кнопка открывает панель plugin-calendar')
 })
 
 test('client.js: сводка в списке плагинов рисуется без ошибок', async () => {
@@ -539,8 +539,31 @@ test('client.js: стили используют токены темы, адап
   assert.match(source, /@media \(max-width:980px\)/, 'раскладка сжимается раньше')
   assert.match(source, /max-width:1000px/, 'контент центрирован и ограничен по ширине')
   assert.match(source, /margin:0 auto/, 'контейнер выровнен по центру')
-  assert.match(source, /border-radius:16px/, 'мягкие радиусы карточек')
+  assert.match(source, /border-radius:14px/, 'радиусы карточек 14')
   assert.equal(source.includes('\uFFFD'), false, 'нет битых символов')
+})
+
+test('client.js: волна UI-1 — чип 32/10, поля 34/9, радиусы 14, подсказки justify', async () => {
+  const source = await readFile(join(ROOT, 'client.js'), 'utf8')
+  const status = cssRule(source, '.dsh-calendar-status')
+  assert.match(status, /height:32px/, 'чип статуса 32 px')
+  assert.match(status, /border-radius:10px/, 'чип статуса radius 10')
+  assert.equal(status.includes('999'), false, 'чип статуса — не пилюля')
+  const input = cssRule(source, '.dsh-calendar-input')
+  assert.match(input, /height:34px/, 'поле 34 px')
+  assert.match(input, /border-radius:9px/, 'поле radius 9')
+  const fieldInput = cssRule(source, '.dsh-calendar-field .dsh-calendar-input')
+  assert.match(fieldInput, /height:34px/, 'поле «Новое событие» — 34 px, а не подпись')
+  assert.match(fieldInput, /border:1px solid var\(--dsw-alias-border-l2\)/, 'рамка как у основного поля')
+  assert.match(fieldInput, /border-radius:9px/)
+  assert.match(cssRule(source, '.dsh-calendar-stat'), /border-radius:14px/)
+  assert.match(cssRule(source, '.dsh-calendar-card'), /border-radius:14px/)
+  assert.match(cssRule(source, '.dsh-calendar-seg-btn'), /border-radius:10px/, 'сегменты radius 10')
+  const hint = cssRule(source, '.dsh-calendar-hint')
+  assert.match(hint, /font-size:12.5px/)
+  assert.match(hint, /text-align:justify/)
+  assert.match(hint, /hyphens:auto/)
+  assert.match(source, /notePlaceholder: 'Заметка'/, 'placeholder «Заметка» укорочен')
 })
 
 test('client.js: сетка страницы — области «сегодня/таймер/отчёт/журнал» и stretch', async () => {
