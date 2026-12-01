@@ -1,6 +1,6 @@
 {
   "name": "dsh-calendar",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "private": true,
   "description": "Календарь в левой панели DSH: события дня, серверный помодоро-таймер, журнал времени и отчёты today/week — полностью локально, с инструментами для ассистента",
   "type": "module",
@@ -39,6 +39,16 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "profile": {
+      "files": [
+        {
+          "path": "dsh-calendar/data.json",
+          "merge": "byId",
+          "schema": 1,
+          "limit": 2000
+        }
+      ]
     },
     "client": {
       "platform": "web",
