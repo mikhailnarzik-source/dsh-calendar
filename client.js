@@ -333,13 +333,13 @@ window.__ModuleLoader__.load({
     const CSS = `
 .dsh-calendar-page{box-sizing:border-box;display:flex;width:100%;min-width:0;height:100%;max-height:100%;min-height:0;overflow:hidden;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font-size:13px;line-height:20px}
 .dsh-calendar-scroll{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.dsh-calendar-content{display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%;max-width:1000px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 64px}
+.dsh-calendar-content{display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 64px}
 .dsh-calendar-hero{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding-top:26px}
 .dsh-calendar-logo{display:inline-flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);color:var(--dsw-alias-brand-primary)}
 .dsh-calendar-logo.is-large{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent), color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent));box-shadow:0 10px 26px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent)}
 .dsh-calendar-logo.is-small{width:26px;height:26px;border-radius:9px}
 .dsh-calendar-hero-text{display:flex;flex-direction:column;gap:3px;min-width:0}
-.dsh-calendar-hero-text h1{margin:0;font-size:23px;font-weight:650;line-height:30px;letter-spacing:-.015em}
+.dsh-calendar-hero-text h1{margin:0;font-size:20px;font-weight:600;line-height:26px;letter-spacing:-.015em}
 .dsh-calendar-date{margin:0;font-size:13px;line-height:19px;opacity:.88}
 .dsh-calendar-sub{margin:0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:18px;max-width:54ch;text-align:justify;hyphens:auto;overflow-wrap:normal;word-break:normal}
 .dsh-calendar-actions{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
@@ -378,7 +378,7 @@ window.__ModuleLoader__.load({
 .dsh-calendar-note{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-state-success-primary)}
 .dsh-calendar-note.is-bad{color:var(--dsw-alias-state-error-primary)}
 .dsh-calendar-error{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-state-error-primary)}
-.dsh-calendar-badge{display:inline-flex;align-items:center;padding:1px 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:999px;font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
+.dsh-calendar-badge{display:inline-flex;align-items:center;padding:1px 7px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-secondary)}
 .dsh-calendar-badge.is-on{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .dsh-calendar-summary{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
 .dsh-calendar-input{flex:1 1 140px;min-width:100px;box-sizing:border-box;height:34px;padding:0 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}

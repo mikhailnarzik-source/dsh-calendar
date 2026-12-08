@@ -22,7 +22,7 @@ const PACKAGE = JSON.parse(await readFile(new URL('../package.json', import.meta
 
 const PLUGIN = "dsh-calendar"
 const PACKAGE_NAME = PACKAGE.name
-const VERSION = "0.2.6"
+const VERSION = "0.2.7"
 const ROOT_SELECTOR = ".dsh-calendar-page"
 const ARCH = "inner"
 const INNER_SELECTOR = ".dsh-calendar-scroll"
